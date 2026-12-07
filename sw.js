@@ -1,5 +1,6 @@
-// Service worker minimo: la rete ha la precedenza, la cache serve da riserva offline.
-const CACHE = 'heets-v2';
+// Service worker minimo: la rete ha la precedenza (sempre con controllo di versione,
+// per non restare fermi alla copia in cache di GitHub Pages), la cache serve da riserva offline.
+const CACHE = 'heets-v3';
 const SHELL = ['./', 'index.html', 'app.js', 'style.css', 'config.js',
   'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
@@ -20,7 +21,7 @@ self.addEventListener('fetch', (e) => {
   // Solo file dell'app: le chiamate al database passano direttamente.
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: 'no-cache' })
       .then((res) => {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(e.request, copy));
