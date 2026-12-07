@@ -1,5 +1,5 @@
 // Service worker minimo: la rete ha la precedenza, la cache serve da riserva offline.
-const CACHE = 'heets-v1';
+const CACHE = 'heets-v2';
 const SHELL = ['./', 'index.html', 'app.js', 'style.css', 'config.js',
   'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 

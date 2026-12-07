@@ -141,6 +141,17 @@ function registerPerson(name) {
   enqueue({ op: 'put', path: 'people/' + slug(name), val: { name } });
 }
 
+/* ---------- Colori delle persone ---------- */
+
+// Assegnati in ordine alfabetico dei nomi: i due telefoni vedono gli stessi colori.
+const PALETTE = ['#E5502F', '#12877B', '#7B5CD6', '#B07A00'];
+let colors = {};
+function assignColors(names) {
+  colors = {};
+  [...names].sort((a, b) => a.localeCompare(b, 'it')).forEach((n, i) => { colors[n] = PALETTE[i % PALETTE.length]; });
+}
+const colorOf = (n) => colors[n] || PALETTE[0];
+
 /* ---------- Calcoli ---------- */
 
 function valid(e) {
@@ -158,6 +169,7 @@ function currentState() {
   for (const p of Object.values(view.people)) if (p && typeof p.name === 'string' && p.name) names.add(p.name);
   for (const e of list) names.add(e.who);
   if (device) names.add(device.me);
+  assignColors(names);
   const others = [...names].filter((n) => n !== (device && device.me)).sort((a, b) => a.localeCompare(b, 'it'));
   return { list, names: device ? [device.me, ...others] : others };
 }
@@ -248,9 +260,9 @@ function render() {
   children.push(h('section', { class: 'card' },
     h('div', { class: 'label' }, 'Per chi?'),
     h('div', { class: 'chips' }, names.map((n) =>
-      h('button', { class: 'chip' + (n === forWho ? ' on' : ''), onclick: () => { forWho = n; render(); } }, n))),
+      h('button', { class: 'chip' + (n === forWho ? ' on' : ''), style: '--pc:' + colorOf(n), onclick: () => { forWho = n; render(); } }, n))),
     h('div', { class: 'actions' },
-      h('button', { class: 'btn use', onclick: () => quickUse(forWho) }, '− Usato'),
+      h('button', { class: 'btn use', style: '--pc:' + colorOf(forWho), onclick: () => quickUse(forWho) }, '− Usato'),
       h('button', { class: 'btn buy', onclick: () => openBuy(forWho) }, '+ Comprato')
     )
   ));
@@ -277,7 +289,11 @@ function render() {
 }
 
 function statRow(name, t, showSpend, isMe, isTotal) {
-  const cells = [h('th', { scope: 'row' }, name + (isMe ? ' (tu)' : '')), h('td', null, String(t.buy)), h('td', null, String(t.use))];
+  const cells = [
+    h('th', { scope: 'row' },
+      isTotal ? null : h('i', { class: 'dot', style: 'background:' + colorOf(name) }),
+      name + (isMe ? ' (tu)' : '')),
+    h('td', null, String(t.buy)), h('td', null, String(t.use))];
   if (showSpend) cells.push(h('td', null, t.spend > 0 ? euro(t.spend) : '—'));
   return h('tr', { class: isTotal ? 'total' : '' }, cells);
 }
@@ -289,11 +305,11 @@ function historyList(list) {
     const day = dayLabel(e.ts);
     if (day !== lastDay) { out.push(h('div', { class: 'day' }, day)); lastDay = day; }
     const txt = e.t === 'use'
-      ? `${e.who} ha usato ${e.n} ${e.n === 1 ? 'pacchetto' : 'pacchetti'}`
-      : `${e.who} ha comprato ${e.n} ${e.n === 1 ? 'pacchetto' : 'pacchetti'}` +
-        (typeof e.price === 'number' ? ` a ${euro(e.price)}` : '');
+      ? `${e.who} ha usato`
+      : `${e.who} ha comprato` + (typeof e.price === 'number' ? ` · ${euro(e.price)} l'uno` : '');
     out.push(h('div', { class: 'row ' + e.t },
-      h('span', { class: 'dot' }),
+      h('i', { class: 'dot', style: 'background:' + colorOf(e.who) }),
+      h('span', { class: 'qty ' + e.t }, (e.t === 'use' ? '−' : '+') + e.n),
       h('span', { class: 'what' }, txt),
       h('span', { class: 'when' }, timeLabel(e.ts)),
       h('button', { class: 'icon-btn small', 'aria-label': 'Elimina', onclick: () => deleteWithUndo(e) }, '✕')
@@ -352,7 +368,7 @@ function openBuy(who) {
   const priceInput = h('input', { type: 'text', inputmode: 'decimal', placeholder: 'facoltativo', value: lastPrice === '' ? null : String(lastPrice), id: 'price' });
   const chipsBox = h('div', { class: 'chips' });
   const drawChips = () => chipsBox.replaceChildren(...names.map((n) =>
-    h('button', { type: 'button', class: 'chip' + (n === person ? ' on' : ''), onclick: () => { person = n; drawChips(); } }, n)));
+    h('button', { type: 'button', class: 'chip' + (n === person ? ' on' : ''), style: '--pc:' + colorOf(n), onclick: () => { person = n; drawChips(); } }, n)));
   drawChips();
   const setQty = (n) => { qty = Math.max(1, Math.min(999, n)); qtyInput.value = String(qty); };
   const err = h('p', { class: 'err' });
