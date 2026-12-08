@@ -77,7 +77,16 @@ tr.total th, tr.total td { font-weight: 700; border-bottom: 0; }
 .backdrop { position: fixed; inset: 0; background: rgba(43,27,18,.5); display: flex; align-items: flex-end; justify-content: center; z-index: 10; }
 .sheet { background: var(--bg); width: 100%; max-width: 520px; max-height: 92vh; overflow: auto; border-radius: 28px 28px 0 0; padding: 22px 18px calc(22px + env(safe-area-inset-bottom)); }
 .sheet label, .onboard label { display: block; font-size: 14px; color: var(--ink-soft); margin: 14px 0 4px; font-weight: 600; }
-input[type=text], input[type=number] {
+.conti .pair { padding: 4px 0 14px; border-bottom: 1.5px solid var(--line); margin-bottom: 12px; }
+.conti .pair:last-of-type { border-bottom: 0; margin-bottom: 0; padding-bottom: 4px; }
+.conti .owe { font-size: 17px; }
+.conti .ok { color: #0B5F56; }
+.conti .amount { font-size: 46px; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; margin: 2px 0 6px; }
+.conti .detail { color: var(--ink-soft); font-size: 14px; margin-bottom: 12px; }
+.btn.pay { width: 100%; padding: 14px; background: var(--ink); }
+.warn-note { background: #FFE3A8; color: #5a3d00; border-radius: 14px; padding: 9px 12px; font-size: 14px; margin: 8px 0 0; }
+.qty.pay { background: #E9E2F8; color: #4A3499; }
+input[type=text], input[type=number], input[type=date] {
   width: 100%; padding: 13px 14px; border-radius: 16px; border: 2px solid var(--line); background: #fff; font-size: 18px; outline: none;
 }
 input:focus { border-color: var(--ink); }
